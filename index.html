@@ -57,6 +57,16 @@
     .cat-chip { padding: 6px 12px; border-radius: 20px; border: 1px solid #334155; background: #1e293b; color: #94a3b8; cursor: pointer; font-size: 12px; white-space: nowrap; }
     .cat-chip.active { background: #a78bfa; border-color: #a78bfa; color: #0f172a; font-weight: 600; }
     .cat-chip:active { background: #334155; }
+    .hist-day { text-align: left; font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin: 16px 0 6px; }
+    .hist-row { background: #1e293b; border-radius: 10px; padding: 10px 12px; margin-bottom: 6px; text-align: left; }
+    .hist-name { font-size: 14px; font-weight: 500; color: #f1f5f9; }
+    .hist-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .hist-tag { font-size: 11px; padding: 2px 9px; border-radius: 10px; background: #0f172a; border: 1px solid #334155; color: #a78bfa; }
+    .hist-tag.protein { color: #38bdf8; }
+    .hist-tag.none { color: #475569; }
+    .cat-chip.luca-chip.active { background: #f59e0b; border-color: #f59e0b; color: #0f172a; }
+    .day-chip.luca-toggle { color: #f59e0b; margin-left: 6px; }
+    .day-chip.luca-toggle.on { background: #f59e0b; border-color: #f59e0b; color: #0f172a; }
     .cat-toggle-link { background: none; border: none; color: #64748b; font-size: 12px; text-decoration: underline; cursor: pointer; padding: 6px 0 0; display: block; text-align: left; }
 
     .week-card { background: #1e293b; border-radius: 14px; padding: 14px 16px; margin-bottom: 18px; }
@@ -98,7 +108,8 @@ let state = {
   activeTab: "meals",
   meals: [], mealsSync: "Connecting…", mealsSyncCls: "",
   weekPlan: {}, assigningName: null, categoryFilters: [],
-  newMealName: "",
+  newMealName: "", lucaOnly: false,
+  history: [], historyError: false, historyLoaded: false,
   loggingDay: null, logDate: "", logSaving: false,
 };
 
@@ -138,14 +149,52 @@ async function loadWeekPlan() {
   render();
 }
 
+async function loadHistory() {
+  try {
+    const res = await fetch(`${WORKER_URL}/history`);
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    state.history = data.history || [];
+    state.historyError = false;
+  } catch (err) {
+    console.error("loadHistory failed", err);
+    state.historyError = true;
+  }
+  state.historyLoaded = true;
+  render();
+}
+
 async function syncMealsTab() {
   await loadMeals();
   await loadWeekPlan();
+  await loadHistory();
 }
 
 function toggleAssign(name) {
   state.assigningName = state.assigningName === name ? null : name;
   render();
+}
+
+async function toggleLuca(name) {
+  const m = state.meals.find(x => x.name === name);
+  if (!m) return;
+  const approved = !m.lucaApproved;
+  m.lucaApproved = approved; // optimistic update
+  render();
+  try {
+    const res = await fetch(`${WORKER_URL}/luca`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, approved })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+  } catch (err) {
+    console.error("toggleLuca failed", err);
+    m.lucaApproved = !approved;
+    render();
+    alert("Could not save to the Sheet: " + err.message);
+  }
 }
 
 async function assignMealToDay(name, day) {
@@ -236,6 +285,7 @@ async function confirmLogWeekMeal(day, btnEl) {
     if (data.error) throw new Error(data.error);
     state.loggingDay = null;
     await loadMeals();
+    loadHistory();
   } catch (err) {
     console.error("confirmLogWeekMeal failed", err);
     alert("Could not save to the Sheet: " + err.message);
@@ -296,13 +346,14 @@ function mealRowHTML(m) {
   const picker = isAssigning ? `
     <div class="day-picker">
       ${DAYS_OF_WEEK.map(d => `<button class="day-chip" onclick="assignMealToDay('${escName}','${d}')">${d}</button>`).join('')}
+      <button class="day-chip luca-toggle ${m.lucaApproved ? 'on' : ''}" onclick="toggleLuca('${escName}')">👆🏻 Luca approved</button>
     </div>` : '';
   return `
     <div class="meal-row-wrap">
       <div class="meal-row">
         <div class="meal-dial" style="background:${mealDialColor(days)}">${mealDialLabel(days)}</div>
         <div class="meal-info">
-          <div class="meal-name">${m.name}</div>
+          <div class="meal-name">${m.name}${m.lucaApproved ? ' 👆🏻' : ''}</div>
           <div class="meal-meta">${categoryList(m.category).join(', ')} · ${m.timesHad} time${m.timesHad === 1 ? '' : 's'} logged</div>
         </div>
         <div class="meal-row-actions">
@@ -312,6 +363,44 @@ function mealRowHTML(m) {
       </div>
       ${picker}
     </div>`;
+}
+
+function historyDateLabel(iso) {
+  const d = new Date(iso + "T00:00:00");
+  if (isNaN(d)) return iso;
+  const opts = { weekday: "short", day: "numeric", month: "short" };
+  if (d.getFullYear() !== new Date().getFullYear()) opts.year = "numeric";
+  const label = d.toLocaleDateString("en-GB", opts);
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  const pad = n => String(n).padStart(2, "0");
+  const yesterday = `${y.getFullYear()}-${pad(y.getMonth() + 1)}-${pad(y.getDate())}`;
+  if (iso === todayStr()) return "Today · " + label;
+  if (iso === yesterday) return "Yesterday · " + label;
+  return label;
+}
+
+function historyHTML() {
+  if (!state.historyLoaded) return `<div class="empty-state">Loading history…</div>`;
+  if (state.historyError) return `<div class="empty-state">Couldn't load history. Check the worker has been updated, then tap Refresh.</div>`;
+  if (state.history.length === 0) return `<div class="empty-state">No meals logged yet.</div>`;
+  let html = `<div class="card-label">Previous meals</div>`;
+  let lastDate = null;
+  state.history.forEach(h => {
+    if (h.date !== lastDate) {
+      html += `<div class="hist-day">${historyDateLabel(h.date)}</div>`;
+      lastDate = h.date;
+    }
+    const protein = (h.proteinType || "").trim();
+    html += `
+      <div class="hist-row">
+        <div class="hist-name">${h.name}${h.lucaApproved ? ' 👆🏻' : ''}</div>
+        <div class="hist-tags">
+          ${categoryList(h.category).map(c => `<span class="hist-tag">${c}</span>`).join('')}
+          <span class="hist-tag protein ${protein ? '' : 'none'}">${protein || 'No protein set'}</span>
+        </div>
+      </div>`;
+  });
+  return html;
 }
 
 function weekDayHTML(d) {
@@ -347,6 +436,7 @@ async function logMealToSheet(name, category, btnEl, justAdd) {
     const data = await res.json();
     if (data.error) throw new Error(data.error);
     await loadMeals();
+    loadHistory();
   } catch (err) {
     console.error("logMeal failed", err);
     alert("Could not save to the Sheet: " + err.message);
@@ -369,8 +459,14 @@ function toggleCategoryFilter(cat) {
   render();
 }
 
+function toggleLucaFilter() {
+  state.lucaOnly = !state.lucaOnly;
+  render();
+}
+
 function clearCategoryFilters() {
   state.categoryFilters = [];
+  state.lucaOnly = false;
   render();
 }
 
@@ -382,6 +478,7 @@ function render() {
       <div class="page-title">What's for Tea?</div>
       <div class="tabs">
         <button class="tab-btn ${state.activeTab === 'meals' ? 'active' : ''}" onclick="switchTab('meals')">Planner</button>
+        <button class="tab-btn ${state.activeTab === 'history' ? 'active' : ''}" onclick="switchTab('history')">History</button>
         <button class="tab-btn ${state.activeTab === 'totals' ? 'active' : ''}" onclick="switchTab('totals')">Totals</button>
       </div>
     </div>
@@ -403,7 +500,8 @@ function render() {
 
       <div class="card-label" style="margin-top:4px">Filter by category</div>
       <div class="cat-chips">
-        <button class="cat-chip ${state.categoryFilters.length === 0 ? 'active' : ''}" onclick="clearCategoryFilters()">All</button>
+        <button class="cat-chip ${state.categoryFilters.length === 0 && !state.lucaOnly ? 'active' : ''}" onclick="clearCategoryFilters()">All</button>
+        <button class="cat-chip luca-chip ${state.lucaOnly ? 'active' : ''}" onclick="toggleLucaFilter()">👆🏻 Luca</button>
         ${MEAL_CATEGORIES.map(c => `<button class="cat-chip ${state.categoryFilters.includes(c) ? 'active' : ''}" onclick="toggleCategoryFilter('${c}')">${c}</button>`).join('')}
       </div>
 
@@ -420,10 +518,13 @@ function render() {
       ${(() => {
         let meals = state.meals;
         if (state.categoryFilters.length > 0) meals = meals.filter(m => state.categoryFilters.every(c => categoryList(m.category).includes(c)));
-        if (meals.length === 0) return `<div class="empty-state">No meals in this category yet.</div>`;
+        if (state.lucaOnly) meals = meals.filter(m => m.lucaApproved);
+        if (meals.length === 0) return `<div class="empty-state">${state.lucaOnly ? 'No Luca-approved meals here yet.' : 'No meals in this category yet.'}</div>`;
         const sorted = [...meals].sort((a, b) => (mealDaysSince(b.lastHad) ?? 9999) - (mealDaysSince(a.lastHad) ?? 9999));
         return sorted.map(m => mealRowHTML(m)).join('');
       })()}
+      ` : state.activeTab === 'history' ? `
+      ${historyHTML()}
       ` : `
       <div class="card-label">Category Totals</div>
       <div class="totals-card">
@@ -460,6 +561,7 @@ function render() {
 function switchTab(tab) {
   state.activeTab = tab;
   render();
+  if (tab === 'history') loadHistory();
 }
 
 render();
