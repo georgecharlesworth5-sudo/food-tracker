@@ -16,8 +16,9 @@
 
     .header { background: #1e293b; padding: calc(24px + env(safe-area-inset-top)) 20px 20px; border-bottom: 1px solid #334155; position: sticky; top: 0; z-index: 100; text-align: center; }
     .page-title { font-size: 28px; font-weight: 800; color: #f8fafc; letter-spacing: -0.02em; line-height: 1.15; }
-    .tabs { display: flex; gap: 8px; justify-content: center; margin-top: 16px; }
-    .tab-btn { flex: 1; max-width: 160px; padding: 10px 0; background: transparent; border: none; border-bottom: 2px solid transparent; color: #64748b; cursor: pointer; font-weight: 600; font-size: 13px; }
+    .tab-badge { display: inline-block; min-width: 16px; padding: 1px 5px; margin-left: 4px; border-radius: 8px; background: #3b82f6; color: #fff; font-size: 10px; font-weight: 700; line-height: 1.3; vertical-align: 1px; }
+    .tabs { display: flex; gap: 4px; justify-content: center; margin-top: 16px; }
+    .tab-btn { flex: 1; max-width: 160px; white-space: nowrap; padding: 10px 0; background: transparent; border: none; border-bottom: 2px solid transparent; color: #64748b; cursor: pointer; font-weight: 600; font-size: 13px; }
     .tab-btn.active { border-bottom-color: #3b82f6; color: #3b82f6; }
 
     .content { padding: 16px; text-align: center; }
@@ -57,6 +58,44 @@
     .cat-chip { padding: 6px 12px; border-radius: 20px; border: 1px solid #334155; background: #1e293b; color: #94a3b8; cursor: pointer; font-size: 12px; white-space: nowrap; }
     .cat-chip.active { background: #a78bfa; border-color: #a78bfa; color: #0f172a; font-weight: 600; }
     .cat-chip:active { background: #334155; }
+    .day-chip.ing-btn { color: #38bdf8; margin-left: 6px; }
+    .shop-add { display: flex; gap: 8px; margin-bottom: 10px; }
+    .shop-actions { display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; margin-bottom: 14px; }
+    .shop-copy-btn { background: #3b82f6; color: #fff; border: none; padding: 10px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .shop-copy-btn:active { background: #2563eb; }
+    .shop-link-btn { background: transparent; border: none; color: #64748b; font-size: 12px; text-decoration: underline; cursor: pointer; padding: 10px 6px; }
+    .shop-row { background: #1e293b; border-radius: 10px; margin-bottom: 6px; display: flex; align-items: stretch; text-align: left; }
+    .shop-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: transparent; border: none; color: inherit; text-align: left; cursor: pointer; }
+    .shop-box { width: 24px; height: 24px; border-radius: 7px; border: 2px solid #475569; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; color: #0f172a; }
+    .shop-row.done .shop-box { background: #22c55e; border-color: #22c55e; }
+    .shop-text { min-width: 0; }
+    .shop-name { font-size: 14px; color: #f1f5f9; word-break: break-word; }
+    .shop-from { font-size: 11px; color: #64748b; margin-top: 2px; }
+    .shop-row.done .shop-name { text-decoration: line-through; color: #64748b; }
+    .shop-row.done .shop-from { opacity: 0.6; }
+    .shop-cat { background: transparent; border: none; border-left: 1px solid #0f172a; color: #64748b; font-size: 15px; width: 44px; flex: 0 0 auto; cursor: pointer; }
+    .shop-cat:active { background: #334155; }
+    .shop-del { background: transparent; border: none; border-left: 1px solid #0f172a; color: #94a3b8; font-size: 16px; width: 48px; flex: 0 0 auto; cursor: pointer; border-radius: 0 10px 10px 0; }
+    .cat-opt { display: block; width: 100%; text-align: left; margin-bottom: 6px; }
+    .cat-opt.on { background: #a78bfa; color: #0f172a; }
+    .shop-head { text-align: left; font-size: 12px; font-weight: 700; color: #a78bfa; text-transform: uppercase; letter-spacing: 0.5px; margin: 16px 0 6px; }
+    .shop-del:active { background: #334155; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(2,6,23,0.75); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .modal { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 20px; width: 100%; max-width: 400px; max-height: 85vh; overflow-y: auto; text-align: left; }
+    .modal h3 { font-size: 16px; color: #f8fafc; margin-bottom: 8px; line-height: 1.3; }
+    .modal p { font-size: 13px; color: #94a3b8; line-height: 1.5; margin-bottom: 10px; }
+    .modal-ing { font-size: 12px; color: #cbd5e1; background: #0f172a; border-radius: 8px; padding: 8px 12px; margin-bottom: 14px; line-height: 1.7; max-height: 30vh; overflow-y: auto; }
+    .modal textarea { width: 100%; min-height: 180px; padding: 10px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 14px; line-height: 1.5; outline: none; resize: vertical; margin-bottom: 14px; }
+    .modal textarea:focus { border-color: #3b82f6; }
+    .modal input.url-input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 14px; outline: none; margin-bottom: 8px; }
+    .modal input.url-input:focus { border-color: #3b82f6; }
+    .modal-msg { font-size: 12px; color: #f59e0b; margin-bottom: 10px; line-height: 1.4; }
+    .modal-msg.ok { color: #22c55e; }
+    .modal-link { color: #38bdf8; font-size: 12px; display: inline-block; margin-bottom: 14px; }
+    .modal-label { font-size: 11px; color: #64748b; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; display: block; }
+    .modal-btns { display: flex; gap: 8px; justify-content: flex-end; }
+    .modal-btn { padding: 11px 16px; border-radius: 8px; border: none; font-size: 13px; font-weight: 700; cursor: pointer; background: #334155; color: #e2e8f0; }
+    .modal-btn.primary { background: #3b82f6; color: #fff; }
     .hist-day { text-align: left; font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin: 16px 0 6px; }
     .hist-row { background: #1e293b; border-radius: 10px; padding: 10px 12px; margin-bottom: 6px; text-align: left; }
     .hist-name { font-size: 14px; font-weight: 500; color: #f1f5f9; }
@@ -110,6 +149,8 @@ let state = {
   weekPlan: {}, assigningName: null, categoryFilters: [],
   newMealName: "", lucaOnly: false,
   history: [], historyError: false, historyLoaded: false,
+  shopping: [], shoppingLoaded: false, shoppingError: false, copyLabel: "Copy list",
+  modal: null, shopDraft: "",
   loggingDay: null, logDate: "", logSaving: false,
 };
 
@@ -168,11 +209,369 @@ async function syncMealsTab() {
   await loadMeals();
   await loadWeekPlan();
   await loadHistory();
+  await loadShopping();
 }
 
 function toggleAssign(name) {
   state.assigningName = state.assigningName === name ? null : name;
   render();
+}
+
+// ---------- Shopping list ----------
+function esc(t) {
+  return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function parseIngredients(text) {
+  let lines = String(text || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  if (lines.length === 1 && lines[0].includes(",")) lines = lines[0].split(",").map(l => l.trim()).filter(Boolean);
+  return lines;
+}
+
+const SHOP_CATEGORIES = ["Fruit & Veg", "Meat", "Dairy", "Pantry", "Frozen"];
+const SHOP_RULES = [
+  ["Frozen", /\bfrozen\b|ice cream|fish fingers?|oven chips|\bchips\b|hash browns?|waffles?|\bsorbet\b/i],
+  ["Pantry", /\b(tins?|tinned|cans?|jars?|dried|stock|cubes?|gravy|sauces?|paste|pur[eé]e|passata|powder|flour|oils?|vinegar|sugar|salt|black pepper|ground pepper|white pepper|spices?|mixed herbs|ketchup|mayo|mayonnaise|mustard|honey|jam|syrup|coconut milk|peanut butter|crisps|cereal|oats|lentils|chickpeas|rice|pasta|spaghetti|noodles|penne|fusilli|tagliatelle|lasagne|couscous|bread|wraps?|tortillas?|bread rolls?|bagels?|naan|pittas?|crackers|biscuits|chocolate|nuts|seeds|raisins|sultanas|bicarbonate|baking|yeast|cornflour|breadcrumbs|soy|worcester\w*|tabasco|curry|cumin|paprika|oregano|cinnamon|turmeric|chilli flakes|chilli powder|bay leaves|(baked|kidney|black|cannellini|butter|haricot|borlotti|pinto) beans)\b/i],
+  ["Dairy", /\b(milk|cheese|cheddar|mozzarella|parmesan|feta|halloumi|cream|cr[eè]me fra[iî]che|yogh?urt|butter|eggs?|margarine|mascarpone|ricotta|quark|custard)\b/i],
+  ["Meat", /\b(beef|mince|steaks?|lamb|pork|bacon|sausages?|ham|chicken|turkey|duck|gammon|chorizo|salami|prawns?|fish|salmon|cod|haddock|tuna|mackerel|trout|sea ?bass|basa|fillets?|meatballs?|burgers?|ribs|brisket|liver|pancetta|lardons)\b/i],
+  ["Fruit & Veg", /\b(onions?|garlic|potato(es)?|carrots?|tomato(es)?|peppers?|courgettes?|aubergines?|broccoli|cauliflower|cabbage|spinach|lettuce|salad|cucumber|mushrooms?|leeks?|celery|sweetcorn|peas|beans|shallots?|ginger|chill?ies|chill?i|lemons?|limes?|oranges?|apples?|bananas?|grapes|berries|strawberr\w*|blueberr\w*|raspberr\w*|avocados?|mango|pineapple|pears?|peaches|plums|melon|kiwi|squash|butternut|pumpkin|parsnips?|swede|turnips?|beetroot|radish|asparagus|kale|pak choi|fennel|herbs?|basil|coriander|parsley|mint|thyme|rosemary|sage|dill|chives|veg|vegetables?|fruit|corn|cherry|satsumas?|clementines?|tangerines?)\b/i],
+];
+
+function autoCategory(name) {
+  for (const [cat, re] of SHOP_RULES) if (re.test(name)) return cat;
+  return "Other";
+}
+
+function itemCategory(it) {
+  return it.cat && (SHOP_CATEGORIES.includes(it.cat) || it.cat === "Other") ? it.cat : autoCategory(it.name);
+}
+
+function groupByCategory(entries) {
+  const order = [...SHOP_CATEGORIES, "Other"];
+  return order
+    .map(cat => ({ cat, entries: entries.filter(e => itemCategory(e.it) === cat) }))
+    .filter(g => g.entries.length);
+}
+
+function openCategoryPicker(i) {
+  state.modal = { type: "category", name: state.shopping[i].name };
+  render();
+}
+
+function setItemCategory(cat) {
+  const m = state.modal;
+  if (!m) return;
+  const it = state.shopping.find(x => x.name === m.name);
+  if (it) { if (cat) it.cat = cat; else delete it.cat; saveShopping(); }
+  state.modal = null;
+  render();
+}
+
+let shopSaveChain = Promise.resolve();
+let shopSavesPending = 0;
+
+function saveShopping() {
+  shopSavesPending++;
+  shopSaveChain = shopSaveChain.then(async () => {
+    try {
+      const res = await fetch(`${WORKER_URL}/shopping`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ items: state.shopping })
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error);
+      state.shoppingError = false;
+    } catch (err) {
+      console.error("saveShopping failed", err);
+      state.shoppingError = true;
+      alert("Could not save the shopping list: " + err.message);
+      render();
+    } finally {
+      shopSavesPending--;
+    }
+  });
+}
+
+async function loadShopping() {
+  if (shopSavesPending > 0) return; // don't overwrite local changes that are still saving
+  try {
+    const res = await fetch(`${WORKER_URL}/shopping`);
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    if (shopSavesPending === 0) state.shopping = data.items || [];
+    state.shoppingError = false;
+  } catch (err) {
+    console.error("loadShopping failed", err);
+    state.shoppingError = true;
+  }
+  state.shoppingLoaded = true;
+  render();
+}
+
+function addMealToShopping(mealName) {
+  const meal = state.meals.find(m => m.name === mealName);
+  const items = parseIngredients(meal && meal.ingredients);
+  items.forEach(text => {
+    const key = text.toLowerCase();
+    const existing = state.shopping.find(i => i.name.trim().toLowerCase() === key);
+    if (existing) {
+      if (!existing.from.includes(mealName)) existing.from.push(mealName);
+    } else {
+      state.shopping.push({ name: text, from: [mealName], done: false });
+    }
+  });
+  saveShopping();
+  render();
+}
+
+function addManualShopItem() {
+  const el = document.getElementById("shopInput");
+  const text = (el ? el.value : "").trim();
+  if (!text) return;
+  state.shopDraft = "";
+  const key = text.toLowerCase();
+  const existing = state.shopping.find(i => i.name.trim().toLowerCase() === key);
+  if (existing) existing.done = false;
+  else state.shopping.push({ name: text, from: [], done: false });
+  saveShopping();
+  render();
+  const again = document.getElementById("shopInput");
+  if (again) again.focus();
+}
+
+function toggleShopItem(i) {
+  state.shopping[i].done = !state.shopping[i].done;
+  saveShopping();
+  render();
+}
+
+function removeShopItem(i) {
+  state.shopping.splice(i, 1);
+  saveShopping();
+  render();
+}
+
+function clearTickedShopping() {
+  if (!state.shopping.some(i => i.done)) return;
+  state.shopping = state.shopping.filter(i => !i.done);
+  saveShopping();
+  render();
+}
+
+function clearAllShopping() {
+  if (state.shopping.length === 0) return;
+  if (!confirm("Clear the whole shopping list?")) return;
+  state.shopping = [];
+  saveShopping();
+  render();
+}
+
+async function copyShoppingList() {
+  const groups = groupByCategory(state.shopping.filter(i => !i.done).map(it => ({ it })));
+  const text = groups.map(g => g.cat + "\n" + g.entries.map(e => "• " + e.it.name).join("\n")).join("\n\n");
+  if (!text) return;
+  let ok = false;
+  try {
+    await navigator.clipboard.writeText(text);
+    ok = true;
+  } catch (e) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+    } catch (e2) { ok = false; }
+  }
+  state.copyLabel = ok ? "Copied ✓" : "Couldn't copy";
+  render();
+  setTimeout(() => { state.copyLabel = "Copy list"; render(); }, 1800);
+}
+
+// ---------- Ingredients + popups ----------
+function closeModal() {
+  state.modal = null;
+  render();
+}
+
+function openIngredientEditor(name, pendingAdd) {
+  const meal = state.meals.find(m => m.name === name);
+  state.modal = { type: "edit", name, text: (meal && meal.ingredients) || "", url: (meal && meal.recipeUrl) || "", msg: "", ok: false, busy: false, pendingAdd: !!pendingAdd };
+  render();
+}
+
+async function saveIngredients() {
+  const modal = state.modal;
+  if (!modal) return;
+  const meal = state.meals.find(m => m.name === modal.name);
+  const text = parseIngredients(modal.text).join("\n");
+  const url = (modal.url || "").trim();
+  if (meal) { meal.ingredients = text; meal.recipeUrl = url; }
+  const addAfter = modal.pendingAdd && text;
+  state.modal = null;
+  render();
+  if (addAfter) addMealToShopping(modal.name);
+  try {
+    const res = await fetch(`${WORKER_URL}/ingredients`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: modal.name, ingredients: text, url })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+  } catch (err) {
+    console.error("saveIngredients failed", err);
+    alert("Could not save to the Sheet: " + err.message);
+  }
+}
+
+async function fetchRecipeIntoEditor() {
+  const m = state.modal;
+  if (!m || m.type !== "edit" || m.busy) return;
+  const url = (m.url || "").trim();
+  if (!/^https?:\/\//i.test(url)) { m.msg = "Paste a recipe link starting with http:// or https://"; m.ok = false; render(); return; }
+  m.busy = true; m.msg = "Fetching ingredients…"; m.ok = true; render();
+  try {
+    const res = await fetch(`${WORKER_URL}/recipe`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: m.name, url, save: false })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    m.text = data.ingredients.join("\n");
+    m.msg = `Found ${data.ingredients.length} ingredients. Check them below, then Save.`;
+    m.ok = true;
+  } catch (err) {
+    m.msg = err.message; m.ok = false;
+  }
+  m.busy = false;
+  if (state.modal === m) render();
+}
+
+async function autoFetchIngredients(name, day) {
+  const token = { type: "fetching", name, day };
+  state.modal = token;
+  render();
+  try {
+    const res = await fetch(`${WORKER_URL}/recipe`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, save: true })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    const meal = state.meals.find(m => m.name === name);
+    if (meal) meal.ingredients = data.ingredients.join("\n");
+    if (state.modal === token) { state.modal = { type: "confirm", name, day }; render(); }
+  } catch (err) {
+    if (state.modal === token) { state.modal = { type: "none", name, day, msg: err.message }; render(); }
+  }
+}
+
+function confirmAddToShopping() {
+  const name = state.modal && state.modal.name;
+  state.modal = null;
+  if (name) addMealToShopping(name);
+  else render();
+}
+
+function modalHTML() {
+  const m = state.modal;
+  if (!m) return "";
+  let inner = "";
+  if (m.type === "confirm") {
+    const meal = state.meals.find(x => x.name === m.name);
+    const lines = parseIngredients(meal && meal.ingredients);
+    inner = `
+      <h3>Add ingredients for ${esc(m.name)} to your shopping list?</h3>
+      <p>${esc(m.day)} · ${lines.length} ingredient${lines.length === 1 ? '' : 's'}. You can tick off anything you don't need once they're on the list.</p>
+      <div class="modal-ing">${lines.map(l => esc(l)).join('<br>')}</div>
+      ${meal && /^https?:\/\//i.test(meal.recipeUrl || '') ? `<a class="modal-link" href="${esc(meal.recipeUrl)}" target="_blank" rel="noopener">Open recipe ↗</a>` : ''}
+      <div class="modal-btns">
+        <button class="modal-btn" onclick="closeModal()">Not now</button>
+        <button class="modal-btn primary" onclick="confirmAddToShopping()">Add to list</button>
+      </div>`;
+  } else if (m.type === "category") {
+    const it = state.shopping.find(x => x.name === m.name);
+    const current = it && it.cat;
+    inner = `
+      <h3>${esc(m.name)}</h3>
+      <p>Which section does this belong in? It currently sits in ${esc(it ? itemCategory(it) : '')}.</p>
+      ${[...SHOP_CATEGORIES, "Other"].map(c => `<button class="modal-btn cat-opt ${current === c ? 'on' : ''}" data-cat="${esc(c)}" onclick="setItemCategory(this.dataset.cat)">${esc(c)}</button>`).join('')}
+      <button class="modal-btn cat-opt ${current ? '' : 'on'}" onclick="setItemCategory(null)">Automatic</button>
+      <div class="modal-btns" style="margin-top:8px"><button class="modal-btn" onclick="closeModal()">Cancel</button></div>`;
+  } else if (m.type === "fetching") {
+    inner = `
+      <h3>Getting ingredients for ${esc(m.name)}…</h3>
+      <p>Reading them from the recipe link.</p>
+      <div class="modal-btns"><button class="modal-btn" onclick="closeModal()">Skip</button></div>`;
+  } else if (m.type === "none") {
+    inner = `
+      <h3>${m.msg ? "Couldn't get ingredients for " : "No ingredients saved for "}${esc(m.name)}${m.msg ? "" : " yet"}</h3>
+      ${m.msg ? `<div class="modal-msg">${esc(m.msg)}</div>` : ''}
+      <p>Add them now and they'll go straight onto your shopping list.</p>
+      <div class="modal-btns">
+        <button class="modal-btn" onclick="closeModal()">Skip</button>
+        <button class="modal-btn primary" onclick="openIngredientEditor(${JSON.stringify(m.name).replace(/"/g, '&quot;')}, true)">Add ingredients</button>
+      </div>`;
+  } else if (m.type === "edit") {
+    inner = `
+      <h3>Ingredients: ${esc(m.name)}</h3>
+      <label class="modal-label" for="ingUrl">Recipe link (optional)</label>
+      <input class="url-input" id="ingUrl" type="url" inputmode="url" placeholder="https://…" value="${esc(m.url || '')}" oninput="state.modal.url=this.value" />
+      <div class="modal-btns" style="justify-content:flex-start; margin-bottom:10px;">
+        <button class="modal-btn" ${m.busy ? 'disabled' : ''} onclick="fetchRecipeIntoEditor()">Fetch ingredients from link</button>
+      </div>
+      ${m.msg ? `<div class="modal-msg ${m.ok ? 'ok' : ''}">${esc(m.msg)}</div>` : ''}
+      <p>One ingredient per line.${m.pendingAdd ? " They'll be added to your shopping list when you save." : ""}</p>
+      <textarea id="ingText" placeholder="500g mince&#10;1 onion&#10;tin of chopped tomatoes" oninput="state.modal.text=this.value">${esc(m.text)}</textarea>
+      <div class="modal-btns">
+        <button class="modal-btn" onclick="closeModal()">Cancel</button>
+        <button class="modal-btn primary" onclick="saveIngredients()">Save</button>
+      </div>`;
+  }
+  return `<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">${inner}</div></div>`;
+}
+
+function shoppingHTML() {
+  const items = state.shopping.map((it, i) => ({ it, i }));
+  const todo = items.filter(x => !x.it.done);
+  const done = items.filter(x => x.it.done);
+  const row = ({ it, i }) => `
+    <div class="shop-row ${it.done ? 'done' : ''}">
+      <button class="shop-main" onclick="toggleShopItem(${i})">
+        <span class="shop-box">${it.done ? '✓' : ''}</span>
+        <span class="shop-text">
+          <div class="shop-name">${esc(it.name)}</div>
+          ${it.from && it.from.length ? `<div class="shop-from">${esc(it.from.join(', '))}</div>` : ''}
+        </span>
+      </button>
+      <button class="shop-cat" onclick="openCategoryPicker(${i})" aria-label="Change section">🏷️</button>
+      <button class="shop-del" onclick="removeShopItem(${i})" aria-label="Remove">✕</button>
+    </div>`;
+  let html = `
+    <div class="card-label">Shopping list</div>
+    <div class="shop-add">
+      <input class="text-input" type="text" id="shopInput" placeholder="Add an item" value="${esc(state.shopDraft || '')}" oninput="state.shopDraft=this.value" onkeydown="if(event.key==='Enter')addManualShopItem()" />
+      <button class="add-btn enabled" style="width:auto; padding:0 16px;" onclick="addManualShopItem()">Add</button>
+    </div>
+    <div class="shop-actions">
+      <button class="shop-copy-btn" onclick="copyShoppingList()" ${todo.length ? '' : 'disabled style="opacity:.5"'}>${state.copyLabel}</button>
+      <button class="shop-link-btn" onclick="clearTickedShopping()">Clear ticked</button>
+      <button class="shop-link-btn" onclick="clearAllShopping()">Clear all</button>
+    </div>`;
+  if (!state.shoppingLoaded) return html + `<div class="empty-state">Loading shopping list…</div>`;
+  if (state.shoppingError && items.length === 0) return html + `<div class="empty-state">Couldn't load the shopping list. Check the worker has been updated, then tap Refresh.</div>`;
+  if (items.length === 0) return html + `<div class="empty-state">Nothing here yet. Assign a meal to a day to add its ingredients, or add items above.</div>`;
+  html += groupByCategory(todo.map(x => ({ it: x.it, i: x.i }))).map(g =>
+    `<div class="shop-head">${esc(g.cat)}</div>` + g.entries.map(e => row({ it: e.it, i: e.i })).join('')
+  ).join('');
+  if (done.length) html += `<div class="hist-day">Ticked off</div>` + done.map(row).join('');
+  return html;
 }
 
 async function toggleLuca(name) {
@@ -200,7 +599,16 @@ async function toggleLuca(name) {
 async function assignMealToDay(name, day) {
   state.weekPlan[day] = name; // optimistic update
   state.assigningName = null;
-  render();
+  const meal = state.meals.find(m => m.name === name);
+  if (parseIngredients(meal && meal.ingredients).length) {
+    state.modal = { type: "confirm", name, day };
+    render();
+  } else if (meal && /^https?:\/\//i.test(meal.recipeUrl || "")) {
+    autoFetchIngredients(name, day); // pulls the ingredients from the recipe link
+  } else {
+    state.modal = { type: "none", name, day };
+    render();
+  }
   try {
     const res = await fetch(`${WORKER_URL}/weekplan`, {
       method: "POST",
@@ -347,6 +755,7 @@ function mealRowHTML(m) {
     <div class="day-picker">
       ${DAYS_OF_WEEK.map(d => `<button class="day-chip" onclick="assignMealToDay('${escName}','${d}')">${d}</button>`).join('')}
       <button class="day-chip luca-toggle ${m.lucaApproved ? 'on' : ''}" onclick="toggleLuca('${escName}')">👆🏻 Luca approved</button>
+      <button class="day-chip ing-btn" onclick="openIngredientEditor('${escName}')">📝 ${parseIngredients(m.ingredients).length ? 'Ingredients (' + parseIngredients(m.ingredients).length + ')' : 'Add ingredients'}</button>
     </div>` : '';
   return `
     <div class="meal-row-wrap">
@@ -478,6 +887,7 @@ function render() {
       <div class="page-title">What's for Tea?</div>
       <div class="tabs">
         <button class="tab-btn ${state.activeTab === 'meals' ? 'active' : ''}" onclick="switchTab('meals')">Planner</button>
+        <button class="tab-btn ${state.activeTab === 'shopping' ? 'active' : ''}" onclick="switchTab('shopping')">Shopping${state.shopping.filter(i => !i.done).length ? '<span class="tab-badge">' + state.shopping.filter(i => !i.done).length + '</span>' : ''}</button>
         <button class="tab-btn ${state.activeTab === 'history' ? 'active' : ''}" onclick="switchTab('history')">History</button>
         <button class="tab-btn ${state.activeTab === 'totals' ? 'active' : ''}" onclick="switchTab('totals')">Totals</button>
       </div>
@@ -523,6 +933,8 @@ function render() {
         const sorted = [...meals].sort((a, b) => (mealDaysSince(b.lastHad) ?? 9999) - (mealDaysSince(a.lastHad) ?? 9999));
         return sorted.map(m => mealRowHTML(m)).join('');
       })()}
+      ` : state.activeTab === 'shopping' ? `
+      ${shoppingHTML()}
       ` : state.activeTab === 'history' ? `
       ${historyHTML()}
       ` : `
@@ -555,6 +967,7 @@ function render() {
       </div>
       `}
     </div>
+    ${modalHTML()}
   `;
 }
 
@@ -562,6 +975,7 @@ function switchTab(tab) {
   state.activeTab = tab;
   render();
   if (tab === 'history') loadHistory();
+  if (tab === 'shopping') loadShopping();
 }
 
 render();
