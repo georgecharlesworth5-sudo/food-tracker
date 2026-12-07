@@ -16,9 +16,15 @@
 
     .header { background: #1e293b; padding: calc(24px + env(safe-area-inset-top)) 20px 20px; border-bottom: 1px solid #334155; position: sticky; top: 0; z-index: 100; text-align: center; }
     .page-title { font-size: 28px; font-weight: 800; color: #f8fafc; letter-spacing: -0.02em; line-height: 1.15; }
-    .tab-badge { display: inline-block; min-width: 16px; padding: 1px 5px; margin-left: 4px; border-radius: 8px; background: #3b82f6; color: #fff; font-size: 10px; font-weight: 700; line-height: 1.3; vertical-align: 1px; }
+    .more-wrap { position: relative; flex: 0 0 auto; display: flex; justify-content: flex-end; }
+    .more-wrap .tab-btn { flex: 0 0 auto; max-width: none; width: auto; min-width: 44px; padding-left: 14px; padding-right: 2px; text-align: right; }
+    .more-menu { position: absolute; top: calc(100% + 6px); right: 0; min-width: 150px; background: #1e293b; border: 1px solid #334155; border-radius: 12px; box-shadow: 0 10px 30px rgba(2,6,23,0.6); padding: 6px; z-index: 300; }
+    .more-item { display: block; width: 100%; text-align: left; background: transparent; border: none; color: #e2e8f0; font-size: 14px; font-weight: 500; padding: 12px 14px; border-radius: 8px; cursor: pointer; }
+    .more-item:active { background: #334155; }
+    .more-item.active { color: #3b82f6; font-weight: 700; }
+    .tab-badge { display: inline-block; min-width: 18px; padding: 1px 6px; margin-left: 5px; border-radius: 9px; background: #3b82f6; color: #fff; font-size: 11px; font-weight: 700; line-height: 1.3; vertical-align: 1px; }
     .tabs { display: flex; gap: 4px; justify-content: center; margin-top: 16px; }
-    .tab-btn { flex: 1; max-width: 160px; white-space: nowrap; padding: 10px 0; background: transparent; border: none; border-bottom: 2px solid transparent; color: #64748b; cursor: pointer; font-weight: 600; font-size: 13px; }
+    .tab-btn { flex: 1; max-width: 160px; white-space: nowrap; padding: 12px 0; background: transparent; border: none; border-bottom: 2px solid transparent; color: #64748b; cursor: pointer; font-weight: 600; font-size: 17px; }
     .tab-btn.active { border-bottom-color: #3b82f6; color: #3b82f6; }
 
     .content { padding: 16px; text-align: center; }
@@ -150,7 +156,7 @@ let state = {
   newMealName: "", lucaOnly: false,
   history: [], historyError: false, historyLoaded: false,
   shopping: [], shoppingLoaded: false, shoppingError: false, copyLabel: "Copy list",
-  modal: null, shopDraft: "",
+  modal: null, shopDraft: "", menuOpen: false,
   loggingDay: null, logDate: "", logSaving: false,
 };
 
@@ -888,8 +894,14 @@ function render() {
       <div class="tabs">
         <button class="tab-btn ${state.activeTab === 'meals' ? 'active' : ''}" onclick="switchTab('meals')">Planner</button>
         <button class="tab-btn ${state.activeTab === 'shopping' ? 'active' : ''}" onclick="switchTab('shopping')">Shopping${state.shopping.filter(i => !i.done).length ? '<span class="tab-badge">' + state.shopping.filter(i => !i.done).length + '</span>' : ''}</button>
-        <button class="tab-btn ${state.activeTab === 'history' ? 'active' : ''}" onclick="switchTab('history')">History</button>
-        <button class="tab-btn ${state.activeTab === 'totals' ? 'active' : ''}" onclick="switchTab('totals')">Totals</button>
+        <div class="more-wrap">
+          <button class="tab-btn ${state.activeTab === 'history' || state.activeTab === 'totals' ? 'active' : ''}" onclick="event.stopPropagation(); toggleMoreMenu()">${state.activeTab === 'history' ? 'History ' : state.activeTab === 'totals' ? 'Totals ' : ''}<span style="font-size:18px">${state.menuOpen ? '▴' : '▾'}</span></button>
+          ${state.menuOpen ? `
+          <div class="more-menu">
+            <button class="more-item ${state.activeTab === 'history' ? 'active' : ''}" onclick="switchTab('history')">History</button>
+            <button class="more-item ${state.activeTab === 'totals' ? 'active' : ''}" onclick="switchTab('totals')">Totals</button>
+          </div>` : ''}
+        </div>
       </div>
     </div>
 
@@ -971,8 +983,21 @@ function render() {
   `;
 }
 
+function toggleMoreMenu() {
+  state.menuOpen = !state.menuOpen;
+  render();
+}
+
+document.addEventListener("click", e => {
+  if (state.menuOpen && !(e.target.closest && e.target.closest(".more-wrap"))) {
+    state.menuOpen = false;
+    render();
+  }
+});
+
 function switchTab(tab) {
   state.activeTab = tab;
+  state.menuOpen = false;
   render();
   if (tab === 'history') loadHistory();
   if (tab === 'shopping') loadShopping();
