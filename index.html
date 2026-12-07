@@ -237,7 +237,7 @@ function parseIngredients(text) {
 const SHOP_CATEGORIES = ["Fruit & Veg", "Meat", "Dairy", "Pantry", "Frozen"];
 const SHOP_RULES = [
   ["Frozen", /\bfrozen\b|ice cream|fish fingers?|oven chips|\bchips\b|hash browns?|waffles?|\bsorbet\b/i],
-  ["Pantry", /\b(tins?|tinned|cans?|jars?|dried|stock|cubes?|gravy|sauces?|paste|pur[eé]e|passata|powder|flour|oils?|vinegar|sugar|salt|black pepper|ground pepper|white pepper|spices?|mixed herbs|ketchup|mayo|mayonnaise|mustard|honey|jam|syrup|coconut milk|peanut butter|crisps|cereal|oats|lentils|chickpeas|rice|pasta|spaghetti|noodles|penne|fusilli|tagliatelle|lasagne|couscous|bread|wraps?|tortillas?|bread rolls?|bagels?|naan|pittas?|crackers|biscuits|chocolate|nuts|seeds|raisins|sultanas|bicarbonate|baking|yeast|cornflour|breadcrumbs|soy|worcester\w*|tabasco|curry|cumin|paprika|oregano|cinnamon|turmeric|chilli flakes|chilli powder|bay leaves|(baked|kidney|black|cannellini|butter|haricot|borlotti|pinto) beans)\b/i],
+  ["Pantry", /\b(tins?|tinned|chopped tomatoes|plum tomatoes|cans?|jars?|dried|stock|cubes?|gravy|sauces?|paste|pur[eé]e|passata|powder|flour|oils?|vinegar|sugar|salt|black pepper|ground pepper|white pepper|spices?|mixed herbs|ketchup|mayo|mayonnaise|mustard|honey|jam|syrup|coconut milk|peanut butter|crisps|cereal|oats|lentils|chickpeas|rice|pasta|spaghetti|noodles|penne|fusilli|tagliatelle|lasagne|couscous|bread|wraps?|tortillas?|bread rolls?|bagels?|naan|pittas?|crackers|biscuits|chocolate|nuts|seeds|raisins|sultanas|bicarbonate|baking|yeast|cornflour|breadcrumbs|soy|worcester\w*|tabasco|curry|cumin|paprika|oregano|cinnamon|turmeric|chilli flakes|chilli powder|bay leaves|(baked|kidney|black|cannellini|butter|haricot|borlotti|pinto) beans)\b/i],
   ["Dairy", /\b(milk|cheese|cheddar|mozzarella|parmesan|feta|halloumi|cream|cr[eè]me fra[iî]che|yogh?urt|butter|eggs?|margarine|mascarpone|ricotta|quark|custard)\b/i],
   ["Meat", /\b(beef|mince|steaks?|lamb|pork|bacon|sausages?|ham|chicken|turkey|duck|gammon|chorizo|salami|prawns?|fish|salmon|cod|haddock|tuna|mackerel|trout|sea ?bass|basa|fillets?|meatballs?|burgers?|ribs|brisket|liver|pancetta|lardons)\b/i],
   ["Fruit & Veg", /\b(onions?|garlic|potato(es)?|carrots?|tomato(es)?|peppers?|courgettes?|aubergines?|broccoli|cauliflower|cabbage|spinach|lettuce|salad|cucumber|mushrooms?|leeks?|celery|sweetcorn|peas|beans|shallots?|ginger|chill?ies|chill?i|lemons?|limes?|oranges?|apples?|bananas?|grapes|berries|strawberr\w*|blueberr\w*|raspberr\w*|avocados?|mango|pineapple|pears?|peaches|plums|melon|kiwi|squash|butternut|pumpkin|parsnips?|swede|turnips?|beetroot|radish|asparagus|kale|pak choi|fennel|herbs?|basil|coriander|parsley|mint|thyme|rosemary|sage|dill|chives|veg|vegetables?|fruit|corn|cherry|satsumas?|clementines?|tangerines?)\b/i],
@@ -271,6 +271,64 @@ function setItemCategory(cat) {
   if (it) { if (cat) it.cat = cat; else delete it.cat; saveShopping(); }
   state.modal = null;
   render();
+}
+
+const ING_UNITS = "g|gr|grams?|grammes?|kg|mg|ml|millilitres?|l|lt|litres?|liters?|cl|dl|oz|ounces?|lbs?|pounds?|tsps?|teaspoons?|tbsps?|tbs|tablespoons?|dessertspoons?|cups?|pints?|pinch(?:es)?|handfuls?|bunch(?:es)?|sprigs?|slices?|cloves?|tins?|cans?|jars?|packs?|packets?|bags?|boxes?|knobs?|splash(?:es)?|dash(?:es)?|glugs?|drizzles?|stalks?|heads?|pieces?|cm|inch(?:es)?|sachets?|cartons?|bottles?|punnets?|rashers?|sticks?";
+
+// Reduces "500g beef mince" or "1 onion, finely chopped" to just "Beef mince" / "Onion"
+function simplifyIngredient(raw) {
+  let t = String(raw).replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").trim();
+  if (/^(to|for)\s/i.test(t) || /:\s*$/.test(t)) return ""; // headings like "For the sauce:"
+  const hasPack = /\b(tins?|cans?|cartons?|jars?)\b/i.test(t);
+  t = t.replace(/\([^)]*\)/g, " ").replace(/\[[^\]]*\]/g, " ");
+  t = t.split(",")[0].split(/\s+[-–—]\s+/)[0].split(";")[0];
+  t = t.replace(/\b(?:to|for)\s+(?:serve|serving|taste|garnish|season|seasoning|frying|brushing|drizzling|dusting|dipping|decoration|greasing)\b.*$/i, "");
+  t = t.replace(/\bfor the\b.*$/i, "").trim();
+  const numRe = /^(?:\d+\s+)?\d+\/\d+|^\d+(?:[.,]\d+)?(?:\s*(?:-|to)\s*\d+(?:[.,]\d+)?)?[½¼¾⅓⅔⅛]?|^[½¼¾⅓⅔⅛]/;
+  const unitRe = new RegExp("^(?:" + ING_UNITS + ")\\b\\.?\\s*", "i");
+  let hadNum = false;
+  for (let guard = 0; guard < 8; guard++) {
+    const before = t;
+    const m = t.match(numRe);
+    if (m) { t = t.slice(m[0].length).trim(); hadNum = true; }
+    t = t.replace(/^(?:x|×)\s*/i, "");
+    if (hadNum) t = t.replace(unitRe, "");
+    t = t.replace(/^(?:handfuls?|bunch(?:es)?|pinch(?:es)?|splash(?:es)?|dash(?:es)?|knobs?|sprigs?|slices?|glugs?|drizzles?|squeezes?)\s+of\s+/i, "");
+    t = t.replace(/^(?:a few|a little|a bit of|a good|a|an|some|plenty of)\s+/i, "");
+    t = t.replace(/^of\s+/i, "");
+    t = t.replace(/^(?:large|medium|small|big|heaped|level|rounded|generous)\s+/i, "");
+    t = t.trim();
+    if (t === before) break;
+  }
+  t = t.replace(/\b(?:finely|roughly|thinly|coarsely|freshly|lightly|large|medium|small|big|ripe|good|fresh)\b/gi, " ");
+  // Keep "chopped tomatoes" (a tinned product); drop other prep words unless it came in a tin/jar/carton
+  if (!hasPack) t = t.replace(/\b(?:chopped(?!\s+tomato)|diced|sliced|grated|crushed|peeled|trimmed|halved|quartered|drained|rinsed|softened|melted|beaten|boneless|skinless)\b/gi, " ");
+  t = t.replace(/\bgarlic cloves?\b/i, "garlic");
+  t = t.replace(/\s+/g, " ").replace(/^[\s.\-–:;]+|[\s.\-–:;]+$/g, "");
+  if (!t) return "";
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
+// Loose key so "onion" and "onions" count as the same item
+function ingredientKey(name) {
+  const k = String(name).toLowerCase().trim();
+  if (/ies$/.test(k)) return k.replace(/ies$/, "y");
+  return k.replace(/(?:es|s)$/, "");
+}
+
+// Simplified, de-duplicated ingredient names for a meal's saved ingredients text
+function shopLines(text) {
+  const seen = new Set();
+  const out = [];
+  parseIngredients(text).forEach(l => {
+    const t = simplifyIngredient(l);
+    if (!t) return;
+    const k = ingredientKey(t);
+    if (seen.has(k)) return;
+    seen.add(k);
+    out.push(t);
+  });
+  return out;
 }
 
 let shopSaveChain = Promise.resolve();
@@ -317,10 +375,10 @@ async function loadShopping() {
 
 function addMealToShopping(mealName) {
   const meal = state.meals.find(m => m.name === mealName);
-  const items = parseIngredients(meal && meal.ingredients);
+  const items = shopLines(meal && meal.ingredients);
   items.forEach(text => {
-    const key = text.toLowerCase();
-    const existing = state.shopping.find(i => i.name.trim().toLowerCase() === key);
+    const key = ingredientKey(text);
+    const existing = state.shopping.find(i => ingredientKey(i.name) === key);
     if (existing) {
       if (!existing.from.includes(mealName)) existing.from.push(mealName);
     } else {
@@ -336,8 +394,8 @@ function addManualShopItem() {
   const text = (el ? el.value : "").trim();
   if (!text) return;
   state.shopDraft = "";
-  const key = text.toLowerCase();
-  const existing = state.shopping.find(i => i.name.trim().toLowerCase() === key);
+  const key = ingredientKey(text);
+  const existing = state.shopping.find(i => ingredientKey(i.name) === key);
   if (existing) existing.done = false;
   else state.shopping.push({ name: text, from: [], done: false });
   saveShopping();
@@ -434,6 +492,14 @@ async function saveIngredients() {
   }
 }
 
+function tidyEditorText() {
+  const m = state.modal;
+  if (!m || m.type !== "edit") return;
+  m.text = shopLines(m.text).join("\n");
+  m.msg = "Quantities removed. Check the list, then Save."; m.ok = true;
+  render();
+}
+
 async function fetchRecipeIntoEditor() {
   const m = state.modal;
   if (!m || m.type !== "edit" || m.busy) return;
@@ -491,7 +557,7 @@ function modalHTML() {
   let inner = "";
   if (m.type === "confirm") {
     const meal = state.meals.find(x => x.name === m.name);
-    const lines = parseIngredients(meal && meal.ingredients);
+    const lines = shopLines(meal && meal.ingredients);
     inner = `
       <h3>Add ingredients for ${esc(m.name)} to your shopping list?</h3>
       <p>${esc(m.day)} · ${lines.length} ingredient${lines.length === 1 ? '' : 's'}. You can tick off anything you don't need once they're on the list.</p>
@@ -529,8 +595,9 @@ function modalHTML() {
       <h3>Ingredients: ${esc(m.name)}</h3>
       <label class="modal-label" for="ingUrl">Recipe link (optional)</label>
       <input class="url-input" id="ingUrl" type="url" inputmode="url" placeholder="https://…" value="${esc(m.url || '')}" oninput="state.modal.url=this.value" />
-      <div class="modal-btns" style="justify-content:flex-start; margin-bottom:10px;">
+      <div class="modal-btns" style="justify-content:flex-start; flex-wrap:wrap; margin-bottom:10px;">
         <button class="modal-btn" ${m.busy ? 'disabled' : ''} onclick="fetchRecipeIntoEditor()">Fetch ingredients from link</button>
+        <button class="modal-btn" onclick="tidyEditorText()">Remove quantities</button>
       </div>
       ${m.msg ? `<div class="modal-msg ${m.ok ? 'ok' : ''}">${esc(m.msg)}</div>` : ''}
       <p>One ingredient per line.${m.pendingAdd ? " They'll be added to your shopping list when you save." : ""}</p>
