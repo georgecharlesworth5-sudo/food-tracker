@@ -563,6 +563,7 @@ function modalHTML() {
       <p>${esc(m.day)} · ${lines.length} ingredient${lines.length === 1 ? '' : 's'}. You can tick off anything you don't need once they're on the list.</p>
       <div class="modal-ing">${lines.map(l => esc(l)).join('<br>')}</div>
       ${meal && /^https?:\/\//i.test(meal.recipeUrl || '') ? `<a class="modal-link" href="${esc(meal.recipeUrl)}" target="_blank" rel="noopener">Open recipe ↗</a>` : ''}
+      ${meal ? `<a class="modal-link" style="margin-left:14px" href="https://www.google.com/search?q=${encodeURIComponent(m.name + ' recipe UK')}" target="_blank" rel="noopener">Search recipes ↗</a>` : ''}
       <div class="modal-btns">
         <button class="modal-btn" onclick="closeModal()">Not now</button>
         <button class="modal-btn primary" onclick="confirmAddToShopping()">Add to list</button>
@@ -885,6 +886,13 @@ function historyHTML() {
   return html;
 }
 
+function weekMealLink(name) {
+  const m = state.meals.find(x => x.name === name);
+  const url = m && /^https?:\/\//i.test(m.recipeUrl || '') ? m.recipeUrl : '';
+  if (!url) return `<span class="week-day-meal">${esc(name)}</span>`;
+  return `<a class="week-day-meal" href="${esc(url)}" target="_blank" rel="noopener" style="text-decoration:underline;text-decoration-color:#475569;text-underline-offset:3px;color:inherit">${esc(name)}</a>`;
+}
+
 function weekDayHTML(d) {
   const meal = state.weekPlan[d];
   const isLogging = state.loggingDay === d && meal;
@@ -899,7 +907,7 @@ function weekDayHTML(d) {
     <div class="week-day-wrap">
       <div class="week-day-row">
         <span class="week-day-name">${d}</span>
-        <span class="week-day-meal ${meal ? '' : 'empty'}">${meal || 'Tap Assign on a meal below'}</span>
+        ${meal ? weekMealLink(meal) : `<span class="week-day-meal empty">Tap Assign on a meal below</span>`}
         ${meal ? `<button class="week-log-btn ${isLogging ? 'active' : ''}" onclick="toggleLogPanel('${d}')">Log</button>` : ''}
         ${meal ? `<button class="week-day-clear" onclick="clearDaySlot('${d}')">✕</button>` : ''}
       </div>
